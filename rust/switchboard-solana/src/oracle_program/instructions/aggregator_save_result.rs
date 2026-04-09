@@ -47,9 +47,8 @@ impl<'info> AggregatorSaveResult {
         let mut accounts = self.to_account_metas(None);
         let client = client.program(SWITCHBOARD_PROGRAM_ID).unwrap().async_rpc();
 
-        let mut data: Vec<u8> = AggregatorSaveResult::discriminator().try_to_vec()?;
-        let mut param_vec: Vec<u8> = params.try_to_vec()?;
-        data.append(&mut param_vec);
+        let mut data = AggregatorSaveResult::discriminator().to_vec();
+        params.serialize(&mut data)?;
 
         let mut remaining_accounts = vec![];
         for oracle in &oracles {

@@ -1,6 +1,7 @@
 use crate::prelude::*;
 
-#[derive(Copy, Clone, AnchorSerialize, AnchorDeserialize, Eq, PartialEq)]
+#[derive(Copy, Clone, Eq, PartialEq)]
+#[repr(u8)]
 pub enum SwitchboardPermission {
     /// queue authority has permitted an Oracle Account to heartbeat on it's queue and receive update requests. Oracles always need permissions to join a queue.
     PermitOracleHeartbeat = 1 << 0,
@@ -8,6 +9,26 @@ pub enum SwitchboardPermission {
     PermitOracleQueueUsage = 1 << 1, // TODO: rename
     /// queue authority has permitted a VRF Account to request randomness from it's oracles. Note: Not required if a queue has unpermissionedVrfEnabled.
     PermitVrfRequests = 1 << 2,
+}
+
+impl AnchorSerialize for SwitchboardPermission {
+    fn serialize<W: std::io::Write>(&self, writer: &mut W) -> std::io::Result<()> {
+        (*self as u8).serialize(writer)
+    }
+}
+
+impl AnchorDeserialize for SwitchboardPermission {
+    fn deserialize_reader<R: std::io::Read>(reader: &mut R) -> std::io::Result<Self> {
+        match u8::deserialize_reader(reader)? {
+            1 => Ok(Self::PermitOracleHeartbeat),
+            2 => Ok(Self::PermitOracleQueueUsage),
+            4 => Ok(Self::PermitVrfRequests),
+            _ => Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                "invalid SwitchboardPermission discriminant",
+            )),
+        }
+    }
 }
 
 #[account(zero_copy(unsafe))]

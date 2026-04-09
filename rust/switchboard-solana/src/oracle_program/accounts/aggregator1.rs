@@ -41,11 +41,30 @@ pub struct AggregatorRound {
     pub errors_fulfilled: [bool; 16],
 }
 
-#[derive(Copy, Clone, Debug, AnchorSerialize, AnchorDeserialize, Eq, PartialEq)]
+#[derive(Copy, Clone, Debug, Eq, PartialEq)]
 #[repr(u8)]
 pub enum AggregatorResolutionMode {
     ModeRoundResolution = 0,
     ModeSlidingResolution = 1,
+}
+
+impl AnchorSerialize for AggregatorResolutionMode {
+    fn serialize<W: std::io::Write>(&self, writer: &mut W) -> std::io::Result<()> {
+        (*self as u8).serialize(writer)
+    }
+}
+
+impl AnchorDeserialize for AggregatorResolutionMode {
+    fn deserialize_reader<R: std::io::Read>(reader: &mut R) -> std::io::Result<Self> {
+        match u8::deserialize_reader(reader)? {
+            0 => Ok(Self::ModeRoundResolution),
+            1 => Ok(Self::ModeSlidingResolution),
+            _ => Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                "invalid AggregatorResolutionMode discriminant",
+            )),
+        }
+    }
 }
 
 // #[zero_copy(unsafe)]

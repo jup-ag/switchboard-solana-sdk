@@ -23,8 +23,9 @@ cpi = ["no-entrypoint"]
 pid_override = []
 
 [dependencies]
-anchor-lang = "0.30.1"
+anchor-lang = "1.0.0"
 bytemuck = "1.16.1"
 rust_decimal = "1.32.0"
 superslice = "1.0.0"
 lazy_static = "1.5.0"
+solana-sha256-hasher = "3.1.0"

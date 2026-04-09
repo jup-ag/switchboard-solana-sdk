@@ -28,7 +28,10 @@ crate-type = ["cdylib", "lib"]
 doctest = false
 
 [dependencies.anchor-lang]
-version = "0.31.1"
+version = "1.0.0"
+
+[dependencies.borsh]
+version = "1"
 
 [dependencies.bytemuck]
 version = "1.16.1"
@@ -39,6 +42,9 @@ version = "1.5.0"
 [dependencies.rust_decimal]
 version = "1.32.0"
 
+[dependencies.solana-sha256-hasher]
+version = "3.1.0"
+
 [dependencies.superslice]
 version = "1.0.0"
 
@@ -47,4 +53,3 @@ cpi = ["no-entrypoint"]
 default = ["cpi"]
 no-entrypoint = []
 pid_override = []
-
